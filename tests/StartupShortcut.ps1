@@ -44,6 +44,19 @@ if (!$shortcut.Enabled -or $link.TargetPath -ne $exe -or $link.WorkingDirectory 
 'PASS missing old directory'
 Test-UnchangedLink 'second launch'
 
+foreach ($legacy in 'PinTick · 工作清单','PinTick · ????','PinTick ? ????') {
+    $link = $shell.CreateShortcut($file)
+    $link.TargetPath = $old
+    $link.Description = $legacy
+    $link.Save()
+    $repair.Invoke($shortcut, $null)
+    if (!$shortcut.Enabled -or $shell.CreateShortcut($file).Description -ne 'PinTick - Startup') {
+        throw "Legacy shortcut was not repaired: $legacy"
+    }
+}
+'PASS legacy shortcut descriptions across locales'
+$link = $shell.CreateShortcut($file)
+
 New-Item -ItemType Directory -Path (Split-Path -Parent $old) | Out-Null
 $link.WorkingDirectory = Split-Path -Parent $old
 $link.Save()
@@ -74,3 +87,16 @@ $link.TargetPath = $old
 $link.WorkingDirectory = Split-Path -Parent $old
 $link.Save()
 Test-UnchangedLink 'another existing copy'
+
+$moved = Join-Path $dir '移动 后'
+New-Item -ItemType Directory -Path $moved | Out-Null
+$movedExe = Join-Path $moved 'PinTick.exe'
+Copy-Item -LiteralPath $exe -Destination $movedExe
+$movedType = [Reflection.Assembly]::LoadFile($movedExe).GetType('PinTick.StartupShortcut', $true)
+$movedShortcut = [Activator]::CreateInstance($movedType, [object[]]@([string]$dir))
+$link = $shell.CreateShortcut($file)
+$link.TargetPath = Join-Path $dir 'gone.exe'
+$link.Save()
+$null = $movedType.GetMethod('RepairAfterMove', [Reflection.BindingFlags]'NonPublic, Instance').Invoke($movedShortcut, $null)
+if (!$movedShortcut.Enabled) { throw 'Unicode path was not repaired' }
+'PASS new location with Chinese characters and spaces'

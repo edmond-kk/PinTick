@@ -85,10 +85,10 @@
 默认从 Git 的 `origin` 读取 GitHub 仓库名。使用源码压缩包构建时可显式指定更新源和版本。
 
 ```powershell
-.\build.ps1 -Repository edmond-kk/PinTick -Version 1.8.2
+.\build.ps1 -Repository edmond-kk/PinTick -Version 1.8.3
 ```
 
-推送形如 `v1.8.2` 的新版本标签后，GitHub Actions 会使用标签版本号构建，将当前仓库写入更新源并发布单文件程序。
+推送形如 `v1.8.3` 的新版本标签后，GitHub Actions 会使用标签版本号构建，将当前仓库写入更新源并发布单文件程序。
 
 </details>
 

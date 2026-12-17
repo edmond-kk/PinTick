@@ -5,7 +5,14 @@ namespace PinTick
 {
     internal sealed class StartupShortcut
     {
-        private const string Description = "PinTick · 工作清单";
+        private const string Description = "PinTick - Startup";
+
+        private static bool CreatedByPinTick(string description)
+        {
+            // Older WScript.Shell versions used the system ANSI code page for descriptions.
+            return description == Description || description == "PinTick · 工作清单" ||
+                description == "PinTick · ????" || description == "PinTick ? ????";
+        }
         private readonly string link;
         private readonly string executable = typeof(StartupShortcut).Assembly.Location;
 
@@ -23,7 +30,7 @@ namespace PinTick
             if (!File.Exists(link)) return;
             var shortcut = OpenShortcut();
             string target = shortcut.TargetPath;
-            if ((string)shortcut.Description != Description ||
+            if (!CreatedByPinTick((string)shortcut.Description) ||
                 !string.IsNullOrEmpty((string)shortcut.Arguments) ||
                 string.IsNullOrWhiteSpace(target) || !Path.IsPathRooted(target) ||
                 !string.Equals(Path.GetExtension(target), ".exe", StringComparison.OrdinalIgnoreCase))
