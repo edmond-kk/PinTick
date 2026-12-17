@@ -226,7 +226,8 @@ namespace PinTick
 
         public MemoStore(string directory)
         {
-            FilePath = Path.Combine(directory, "memo.json");
+            Root = Path.GetFullPath(directory);
+            FilePath = Path.Combine(Root, "memo.json");
         }
 
         public void MigrateFrom(string oldDirectory)
@@ -369,7 +370,7 @@ namespace PinTick
         public void Save(MemoState state)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-            string temporary = FilePath + ".tmp";
+            string temporary = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))

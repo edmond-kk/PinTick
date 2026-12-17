@@ -5,6 +5,7 @@ namespace PinTick
 {
     internal sealed class StartupShortcut
     {
+        private const string Description = "PinTick · 工作清单";
         private readonly string link;
         private readonly string executable = typeof(StartupShortcut).Assembly.Location;
 
@@ -13,6 +14,35 @@ namespace PinTick
             if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathRooted(folder))
                 throw new DirectoryNotFoundException("未找到当前用户的启动文件夹。");
             link = Path.Combine(folder, "PinTick.lnk");
+        }
+
+        // An absent link means the user has opted out. Never take over another
+        // app's shortcut, a custom command line, or a still-working second copy.
+        internal void RepairAfterMove()
+        {
+            if (!File.Exists(link)) return;
+            var shortcut = OpenShortcut();
+            string target = shortcut.TargetPath;
+            if ((string)shortcut.Description != Description ||
+                !string.IsNullOrEmpty((string)shortcut.Arguments) ||
+                string.IsNullOrWhiteSpace(target) || !Path.IsPathRooted(target) ||
+                !string.Equals(Path.GetExtension(target), ".exe", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (string.Equals(target, executable, StringComparison.OrdinalIgnoreCase))
+            {
+                // Windows may have tracked the moved file but left its old working directory.
+                if (string.Equals((string)shortcut.WorkingDirectory, Path.GetDirectoryName(executable),
+                    StringComparison.OrdinalIgnoreCase)) return;
+            }
+            else
+            {
+                // File.Exists also returns false for access errors. Only repair a missing target.
+                try { File.GetAttributes(target); return; }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
+            }
+            SaveShortcut(shortcut);
         }
 
         // The shortcut itself is the setting. A new menu reflects changes made outside PinTick.
@@ -25,7 +55,7 @@ namespace PinTick
                 var shortcut = OpenShortcut();
                 if (!string.Equals((string)shortcut.TargetPath, executable, StringComparison.OrdinalIgnoreCase)
                     || !string.IsNullOrEmpty((string)shortcut.Arguments))
-                    throw new IOException("启动文件夹中已有其他同名快捷方式。");
+                    throw new InvalidOperationException("启动文件夹中已有其他同名快捷方式。");
                 return true;
             }
             set
@@ -38,14 +68,18 @@ namespace PinTick
                     return;
                 }
                 Directory.CreateDirectory(Path.GetDirectoryName(link));
-                var shortcut = OpenShortcut();
-                shortcut.TargetPath = executable;
-                shortcut.WorkingDirectory = Path.GetDirectoryName(executable);
-                shortcut.Description = "PinTick · 工作清单";
-                shortcut.Save();
-                if (!Enabled)
-                    throw new IOException("未能创建 PinTick 启动快捷方式。");
+                SaveShortcut(OpenShortcut());
             }
+        }
+
+        private void SaveShortcut(dynamic shortcut)
+        {
+            shortcut.TargetPath = executable;
+            shortcut.WorkingDirectory = Path.GetDirectoryName(executable);
+            shortcut.Description = Description;
+            shortcut.Save();
+            if (!Enabled)
+                throw new IOException("未能保存 PinTick 启动快捷方式。");
         }
 
         private dynamic OpenShortcut()

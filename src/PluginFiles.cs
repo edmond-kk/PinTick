@@ -16,6 +16,7 @@ namespace PinTick
         }
 
         private readonly List<Edit> edits = new List<Edit>();
+        private readonly List<Edit> removals = new List<Edit>();
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
 
         internal bool Changed { get { return edits.Count != 0; } }
@@ -34,6 +35,20 @@ namespace PinTick
         internal void Copy(string source, string destination)
         {
             Add(destination, Read(destination), File.ReadAllBytes(source));
+        }
+
+        internal void Transfer(string source, string target, bool required)
+        {
+            if (File.Exists(target) || Directory.Exists(target))
+                throw new InvalidDataException("目标位置已有 " + Path.GetFileName(target) + "，请选择其他文件夹。");
+            var data = Read(source);
+            if (data == null)
+            {
+                if (required) throw new FileNotFoundException("找不到原数据文件。", source);
+                return;
+            }
+            Add(target, null, data);
+            removals.Add(new Edit { Path = source, Before = data });
         }
 
         private static byte[] Read(string path)
@@ -62,7 +77,11 @@ namespace PinTick
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                File.WriteAllBytes(temp, data);
+                using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    output.Write(data, 0, data.Length);
+                    output.Flush(true);
+                }
                 if (previous == null) File.Move(temp, path);
                 else File.Replace(temp, path, null);
             }
@@ -74,6 +93,8 @@ namespace PinTick
             int applied = 0;
             try
             {
+                // Publish the location only after all destination files exist, then retire the originals.
+                edits.AddRange(removals);
                 foreach (var edit in edits)
                 {
                     Write(edit.Path, edit.Before, edit.After);
@@ -87,9 +108,15 @@ namespace PinTick
                 {
                     var edit = edits[--applied];
                     try { Write(edit.Path, edit.After, edit.Before); }
-                    catch (Exception) { failed = true; }
+                    catch (Exception)
+                    {
+                        // Never discard the destination if restoring the source fails.
+                        if (removals.Count != 0)
+                            throw new InvalidDataException("无法完整恢复原数据，已保留副本，请检查两个目录。");
+                        failed = true;
+                    }
                 }
-                if (failed) throw new IOException("客户端正在改写配置，部分变更未能回滚。请关闭客户端后重试。");
+                if (failed) throw new IOException("部分变更未能回滚，请检查原目录和目标目录。");
                 throw;
             }
         }

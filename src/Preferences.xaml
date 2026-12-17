@@ -234,13 +234,26 @@
                     </StackPanel>
                 </Button>
                 <Border Style="{StaticResource Divider}"/>
-                <Grid x:Name="SettingsActions">
-                    <Button x:Name="OpenData" Style="{DynamicResource Button}" Height="32" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="M1,3 H6 L8,5 H15 V14 H1 Z M1,7 H15" Style="{DynamicResource Icon}" Stroke="{DynamicResource Muted}" Width="16" Height="16"/>
-                            <TextBlock Text="打开数据目录" Margin="11,0,0,0"/>
-                        </StackPanel>
+                <Grid Height="37">
+                    <Path Style="{DynamicResource Icon}" Width="16" Height="16" HorizontalAlignment="Left" Stroke="{DynamicResource Muted}"
+                          Data="M2,4 C2,1 14,1 14,4 C14,7 2,7 2,4 V12 C2,15 14,15 14,12 V4 M2,8 C2,11 14,11 14,8"/>
+                    <TextBlock Text="数据目录" VerticalAlignment="Center" Margin="27,0,0,0"/>
+                    <Button x:Name="ChangeData" Style="{DynamicResource Button}" HorizontalAlignment="Right"
+                            Margin="0,0,32,0" AutomationProperties.Name="更改数据目录">
+                        <Border Style="{StaticResource Field}" Width="204" Padding="8,0">
+                            <DockPanel VerticalAlignment="Center">
+                                <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Forest}" Text="更改" FontSize="12" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="DataPath" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </Border>
                     </Button>
+                    <Button x:Name="OpenData" Style="{DynamicResource IconButton}" HorizontalAlignment="Right"
+                            AutomationProperties.Name="打开数据目录">
+                        <Path Data="M1,3 H6 L8,5 H15 V14 H1 Z M1,7 H15" Style="{DynamicResource Icon}"
+                              Stroke="{DynamicResource Muted}" Width="16" Height="16"/>
+                    </Button>
+                </Grid>
+                <Grid x:Name="SettingsActions">
                     <Button x:Name="ResetSettings" Style="{DynamicResource Button}" Height="32" HorizontalAlignment="Right"
                             Foreground="{DynamicResource Muted}" AutomationProperties.HelpText="恢复本页设置，保留清单、归档和背景">
                         <StackPanel Orientation="Horizontal">

@@ -246,7 +246,7 @@ namespace PinTick
     {
         internal object ApplyTool(JsonMap request)
         {
-            if (!LocalPlugin.Active(System.IO.Path.GetDirectoryName(store.FilePath)))
+            if (!LocalPlugin.Active(store.Root))
                 throw new InvalidOperationException("PinTick 插件已停用。");
             var api = new TaskApi(store, (next, options) =>
             {

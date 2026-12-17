@@ -109,7 +109,7 @@ namespace PinTick
         {
             options.Normalize();
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-            string path = OptionsPath, temp = path + ".tmp";
+            string path = OptionsPath, temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 using (var stream = File.Create(temp))

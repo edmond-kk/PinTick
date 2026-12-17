@@ -50,6 +50,8 @@
 
 **设置** 里可以改快捷键、标题、字号和行间距，也可以关闭默认开启的开机自启动和全屏时隐藏。
 
+移动程序时，先从托盘退出，再将 `PinTick.exe` 移到新位置并手动打开一次。PinTick 会自动修复指向旧位置的失效启动快捷方式。已经关闭的自启动会保持关闭。
+
 ## 让 AI 帮你整理待办（可选）
 
 打开右上角菜单，选择 **AI集成 → 安装插件**。支持 Codex、Claude Desktop / Code、DeepSeek Harness，以及 Gemini 对应的 Antigravity / Gemini CLI。安装后在 Codex 新对话中使用，其他客户端请先重启。
@@ -67,7 +69,8 @@
 ## 更新、备份与分享
 
 - **更新**　点击 **设置 → 一键更新**。发现新版后，PinTick 会从 GitHub Releases 下载、校验并重启。
-- **备份**　点击 **设置 → 打开数据目录**，从托盘退出程序后，复制整个 `%LOCALAPPDATA%\PinTick` 文件夹。
+- **数据目录**　默认保存在 `%LOCALAPPDATA%\PinTick`。打开 **设置 → 数据目录**，点右侧文件夹图标查看文件，点 **更改** 选择新位置。清单、归档、设置和当前背景会一起迁移。目标目录已有同名数据时不会覆盖。
+- **备份**　打开当前数据目录，从托盘退出后复制清单、设置和背景文件。目录位置记录和已安装的 AI 插件保留在原来的应用目录。更改位置后，请重启已连接的 AI 客户端。
 - **分享**　把[下载链接](https://github.com/edmond-kk/PinTick/releases/latest/download/PinTick.exe)或单独的 `PinTick.exe` 发给朋友即可。你的待办、个人设置和自选图片都留在本机。
 
 <details>
@@ -82,10 +85,10 @@
 默认从 Git 的 `origin` 读取 GitHub 仓库名。使用源码压缩包构建时可显式指定更新源和版本。
 
 ```powershell
-.\build.ps1 -Repository edmond-kk/PinTick -Version 1.8.1
+.\build.ps1 -Repository edmond-kk/PinTick -Version 1.8.2
 ```
 
-推送形如 `v1.8.1` 的新版本标签后，GitHub Actions 会使用标签版本号构建，将当前仓库写入更新源并发布单文件程序。
+推送形如 `v1.8.2` 的新版本标签后，GitHub Actions 会使用标签版本号构建，将当前仓库写入更新源并发布单文件程序。
 
 </details>
 

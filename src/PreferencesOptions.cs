@@ -103,13 +103,57 @@ namespace PinTick
                 Find<Button>("ResetSettings").Click += (s, e) => ShowResetPrompt(true);
                 Find<Button>("CancelReset").Click += (s, e) => ShowResetPrompt(false);
                 Find<Button>("ConfirmReset").Click += (s, e) => RestoreDefaults();
-                var folder = Find<Button>("OpenData");
-                System.Windows.Automation.AutomationProperties.SetHelpText(folder, Path.GetDirectoryName(owner.store.FilePath));
-                folder.Click += (s, e) =>
+                RefreshDataPath();
+                Find<Button>("ChangeData").Click += (s, e) =>
+                {
+                    EndCapture();
+                    try
+                    {
+                        string selected = DataFolderPicker.Pick(this, owner.store.DataDirectory);
+                        if (selected != null) ChangeDataPath(selected);
+                    }
+                    catch (Exception error) { SettingsError(error); }
+                };
+                Find<Button>("OpenData").Click += (s, e) =>
                 {
                     try { owner.OpenDataDirectory(); }
                     catch (Exception error) { SettingsError(error); }
                 };
+            }
+
+            private void RefreshDataPath()
+            {
+                string path = owner.store.DataDirectory;
+                string display = path;
+                if (path.Length > 23 && !owner.store.Relocated &&
+                    string.Equals(path, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "PinTick"), StringComparison.OrdinalIgnoreCase))
+                    display = @"%LocalAppData%\PinTick";
+                else if (path.Length > 23)
+                    display = Path.GetPathRoot(path) + "…\\" + Path.GetFileName(path);
+                Find<TextBlock>("DataPath").Text = display;
+                System.Windows.Automation.AutomationProperties.SetHelpText(Find<Button>("OpenData"), path);
+                System.Windows.Automation.AutomationProperties.SetHelpText(Find<Button>("ChangeData"), path);
+            }
+
+            private void ChangeDataPath(string selected)
+            {
+                var hint = Find<TextBlock>("SettingsError");
+                hint.Visibility = Visibility.Collapsed;
+                try
+                {
+                    if (!File.Exists(owner.store.FilePath) &&
+                        (owner.store.Relocated || !owner.Commit(owner.tasks.ToList(), owner.Topmost)))
+                        throw new InvalidDataException("当前清单保存失败，未更改目录。");
+                    owner.store.MoveData(selected);
+                    RefreshDataPath();
+                }
+                catch (Exception error)
+                {
+                    SettingsError(error);
+                    hint.Text = error is InvalidDataException ? error.Message :
+                        "迁移失败，请检查文件夹权限、可用空间和文件占用。";
+                }
             }
 
             private void ShowResetPrompt(bool show)

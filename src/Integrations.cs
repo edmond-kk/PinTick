@@ -18,7 +18,7 @@ namespace PinTick
         internal void InitializeIntegration(string name)
         {
             instanceName = name;
-            if (name == null || !LocalPlugin.Active(Path.GetDirectoryName(store.FilePath)) ||
+            if (name == null || !LocalPlugin.Active(store.Root) ||
                 (taskListener != null && taskListener.IsAlive)) return;
             taskListener = new Thread(() => PinTickMcp.Listen(name, this)) { IsBackground = true, Name = "PinTick tasks" };
             taskListener.Start();
@@ -75,7 +75,7 @@ namespace PinTick
             string previous = row.InputGestureText;
             bool remove = clicked && previous == "卸载插件";
             bool update = clicked && previous == "更新插件";
-            string path = Path.GetDirectoryName(store.FilePath);
+            string path = store.Root;
             row.IsEnabled = false;
             row.Tag = null;
             row.InputGestureText = !clicked ? "检测中…" : remove ? "卸载中…" : update ? "更新中…" : "安装中…";

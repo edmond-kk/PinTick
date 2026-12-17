@@ -128,6 +128,7 @@ namespace PinTick
                         return Execute(input, args =>
                         {
                             var store = new MemoStore(directory);
+                            store.ResolveLocation();
                             var state = store.Load();
                             var api = new TaskApi(store, (next, options) =>
                             {

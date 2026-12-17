@@ -21,6 +21,11 @@ jobs:
           ./build.ps1 -Version $version -Repository $env:GITHUB_REPOSITORY
           $exe = Get-Item ./dist/PinTick.exe
           if ($exe.VersionInfo.FileVersion -ne "$version.0") { throw 'Unexpected file version' }
+      - name: Test startup shortcuts and data migration
+        shell: pwsh
+        run: |
+          ./tests/StartupShortcut.ps1
+          ./tests/DataDirectory.ps1
       - name: Publish release with executable
         shell: pwsh
         env:

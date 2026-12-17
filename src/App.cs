@@ -63,14 +63,16 @@ namespace PinTick
                         MemoState state;
                         try
                         {
-                            if (useDefault)
+                            store.ResolveLocation();
+                            if (useDefault && !store.Relocated)
                                 store.MigrateFrom(legacy);
                             state = store.Load();
                         }
                         catch (Exception error)
                         {
                             if (args.Length == 2 && args[0] == "--updated") throw;
-                            string path = useDefault && !File.Exists(store.FilePath) ? legacy + " → " + directory : store.FilePath;
+                            string path = useDefault && !store.Relocated && !File.Exists(store.FilePath)
+                                ? legacy + " → " + directory : store.FilePath;
                             MessageBox.Show("无法读取本地清单。请检查数据文件后重新打开。\n\n" +
                                 path + "\n\n" + error.Message, "PinTick", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
@@ -82,7 +84,7 @@ namespace PinTick
                         catch (Exception error) { importError = error; }
                         var board = new BoardWindow(store, state);
                         if (importError != null) board.PhotoError("未能完成待办导入", importError);
-                        if (useDefault && store.IsFirstRun)
+                        if (useDefault)
                             board.InitializeDefaultStartup(Environment.GetFolderPath(Environment.SpecialFolder.Startup,
                                 Environment.SpecialFolderOption.DoNotVerify));
                         board.InitializeIntegration(name);

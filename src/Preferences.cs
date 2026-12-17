@@ -14,11 +14,20 @@ namespace PinTick
 
         internal void InitializeDefaultStartup(string folder)
         {
-            if (!store.IsFirstRun) return;
+            bool firstRun = store.IsFirstRun;
             // Persist the first launch even when the user never adds a task.
-            if (!SaveOptions(store.Options)) return;
-            try { new StartupShortcut(folder).Enabled = true; }
-            catch (Exception error) { PhotoError("无法开启开机自启动，请在设置中重试", error); }
+            if (firstRun && !SaveOptions(store.Options)) return;
+            try
+            {
+                var startup = new StartupShortcut(folder);
+                startup.RepairAfterMove();
+                if (firstRun) startup.Enabled = true;
+            }
+            catch (Exception error)
+            {
+                // A locked or inaccessible shortcut must not block a normal launch.
+                if (firstRun) PhotoError("无法开启开机自启动，请在设置中重试", error);
+            }
         }
 
         private void OpenPreferences()
@@ -119,7 +128,7 @@ namespace PinTick
                 {
                     toggle.IsEnabled = false;
                     System.Windows.Automation.AutomationProperties.SetHelpText(toggle, ex.Message);
-                    error.Text = "无法读取启动设置";
+                    error.Text = ex is InvalidOperationException ? ex.Message : "无法读取启动设置";
                     error.Visibility = Visibility.Visible;
                     return;
                 }
