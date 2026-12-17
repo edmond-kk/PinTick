@@ -2,6 +2,7 @@ name: Publish PinTick
 on:
   push:
     tags: ['v*.*.*']
+    branches: [main]
 
 permissions:
   contents: write
@@ -16,8 +17,11 @@ jobs:
       - name: Build single executable
         shell: pwsh
         run: |
-          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected a vX.Y.Z tag' }
-          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $version = '0.0.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected a vX.Y.Z tag' }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
           ./build.ps1 -Version $version -Repository $env:GITHUB_REPOSITORY
           $exe = Get-Item ./dist/PinTick.exe
           if ($exe.VersionInfo.FileVersion -ne "$version.0") { throw 'Unexpected file version' }
@@ -27,6 +31,7 @@ jobs:
           ./tests/StartupShortcut.ps1
           ./tests/DataDirectory.ps1
       - name: Publish release with executable
+        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

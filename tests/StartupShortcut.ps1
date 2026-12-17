@@ -1,7 +1,7 @@
 # Run in PowerShell 7 on Windows after build.ps1. Never use the user's Startup folder.
 param([string]$Binary = (Join-Path $PSScriptRoot '..\dist\PinTick.exe'))
 $ErrorActionPreference = 'Stop'
-$exe = (Resolve-Path -LiteralPath $Binary).ProviderPath
+$exe = [IO.Path]::GetFullPath((Resolve-Path -LiteralPath $Binary).ProviderPath)
 $dir = Join-Path $PSScriptRoot ('..\.verification\startup-' + [guid]::NewGuid().ToString('N'))
 $dir = (New-Item -Path $dir -ItemType Directory -Force).FullName
 $file = Join-Path $dir 'PinTick.lnk'
@@ -34,10 +34,12 @@ $link = $shell.CreateShortcut($file)
 $link.TargetPath = $old
 $link.WorkingDirectory = Split-Path -Parent $old
 $link.Save()
+$before = $shell.CreateShortcut($file)
+"Before repair: $($before.Description) -> $($before.TargetPath) [$($before.WorkingDirectory)]"
 $repair.Invoke($shortcut, $null)
 $link = $shell.CreateShortcut($file)
 if (!$shortcut.Enabled -or $link.TargetPath -ne $exe -or $link.WorkingDirectory -ne (Split-Path -Parent $exe)) {
-    throw 'Target or working directory remained stale'
+    throw "Expected $exe, got $($link.Description) -> $($link.TargetPath) [$($link.WorkingDirectory)]"
 }
 'PASS missing old directory'
 Test-UnchangedLink 'second launch'
