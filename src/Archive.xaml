@@ -1,0 +1,83 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      TextElement.FontFamily="Microsoft YaHei UI" TextElement.FontSize="13"
+      TextElement.Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+    <Border Margin="12" CornerRadius="16" Background="{DynamicResource PaletteSurface}">
+        <Border.Effect>
+            <DropShadowEffect ShadowDepth="2" BlurRadius="12" Opacity=".30"/>
+        </Border.Effect>
+    </Border>
+    <Border Margin="12" Padding="22,15,22,16" CornerRadius="16" Background="{DynamicResource PaletteSurface}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="1">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Height="30">
+                <TextBlock x:Name="DragTitle" Background="Transparent" Margin="0,0,30,0" Padding="0,4,0,0"
+                           Text="已归档" FontSize="16" FontWeight="SemiBold"/>
+                <Button x:Name="CloseArchive" Style="{DynamicResource IconButton}" HorizontalAlignment="Right"
+                        Margin="0,0,-4,0" AutomationProperties.Name="关闭归档">
+                    <Path Style="{DynamicResource Icon}" Width="11" Height="11" Data="M1,1 L11,11 M1,11 L11,1"/>
+                </Button>
+            </Grid>
+            <Border DockPanel.Dock="Top" Margin="0,12,0,9" Height="35" CornerRadius="9" Padding="11,0,4,0"
+                    Background="{DynamicResource Entry}" BorderThickness="1" BorderBrush="{DynamicResource EntryLine}">
+                <DockPanel>
+                    <Path DockPanel.Dock="Left" Style="{DynamicResource Icon}" Stroke="{DynamicResource Muted}" Margin="0,0,9,0"
+                          Width="14" Height="14" Data="M12,7 A5,5 0 1 1 2,7 A5,5 0 1 1 12,7 M10.6,10.6 L15,15"/>
+                    <Button DockPanel.Dock="Right" x:Name="Clear" Style="{DynamicResource IconButton}"
+                            Visibility="Collapsed" AutomationProperties.Name="清空搜索">
+                        <Path Style="{DynamicResource Icon}" Width="9" Height="9" Data="M1,1 L11,11 M1,11 L11,1"/>
+                    </Button>
+                    <Grid>
+                        <TextBlock x:Name="Placeholder" Text="搜索待办或子项" Foreground="{DynamicResource Muted}"
+                                   FontSize="12" Opacity=".72" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                        <TextBox x:Name="Search" Style="{DynamicResource Editor}" FontSize="13" FocusVisualStyle="{x:Null}"
+                                 AutomationProperties.Name="搜索待办或子项"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Bottom" x:Name="Error" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"
+                       Visibility="Collapsed" Foreground="{DynamicResource DangerText}"/>
+            <Grid>
+                <ListBox x:Name="Rows" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,-10,0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True"
+                         FocusVisualStyle="{x:Null}" AutomationProperties.Name="已归档事项">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#22FFF5E2" BorderThickness="0,0,0,1" Padding="0,11,0,11" Margin="0,0,10,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Tag="Restore" Content="还原" FontSize="12" Margin="8,-4,0,0"
+                                            Style="{DynamicResource IconButton}" Width="44" VerticalAlignment="Top"
+                                            Foreground="{DynamicResource Forest}" AutomationProperties.HelpText="放回清单并保留完成状态"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource Ink}"/>
+                                        <ItemsControl ItemsSource="{Binding Children}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="3,5,0,0">
+                                                        <Path DockPanel.Dock="Left" Style="{DynamicResource Icon}" Data="{DynamicResource CheckIcon}"
+                                                              Stroke="{DynamicResource Muted}" Width="9" Height="7" Margin="0,6,8,0" VerticalAlignment="Top"/>
+                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12"
+                                                                   Foreground="{DynamicResource Muted}" AutomationProperties.HelpText="{Binding CompletionDate}"/>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding CompletionDate}" Margin="0,5,0,0" FontSize="11"
+                                                   Foreground="{DynamicResource Muted}" Opacity=".76" AutomationProperties.HelpText="完成时间"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Path Style="{DynamicResource Icon}" Width="26" Height="26" Stroke="{DynamicResource Muted}" Opacity=".6"
+                          Data="M1,2 H15 V5 H1 Z M2,5 V14 H14 V5 M6,8 H10"/>
+                    <TextBlock x:Name="EmptyText" Margin="0,11,0,0" Foreground="{DynamicResource Muted}"/>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Grid>

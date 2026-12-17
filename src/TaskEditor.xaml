@@ -1,0 +1,212 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    TextElement.FontFamily="Microsoft YaHei UI" TextElement.FontSize="13"
+    TextElement.Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+    <Grid.Resources>
+        <Style x:Key="Input" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Entry}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource EntryLine}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Forest}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="FieldText" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Forest}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Geometry x:Key="CalendarIcon">M1,3 H15 V15 H1 Z M1,7 H15 M5,1 V5 M11,1 V5</Geometry>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <DataTemplate x:Key="WorkloadRow">
+            <DockPanel MinHeight="37" Margin="0,0,2,0">
+                <Border DockPanel.Dock="Right" Style="{StaticResource Input}" Width="78" Height="29" Padding="5,0,8,0" Margin="12,0,0,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="%" Style="{StaticResource Caption}" Margin="3,0,0,0"/>
+                        <TextBox x:Name="Share" Style="{StaticResource FieldText}" TextAlignment="Right"
+                            AutomationProperties.Name="{Binding Text}" Foreground="{DynamicResource Ink}"/>
+                    </DockPanel>
+                </Border>
+                <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,5"
+                    Foreground="{DynamicResource Ink}"/>
+            </DockPanel>
+        </DataTemplate>
+        <Style x:Key="Rail" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Grid Background="Transparent"><Border CornerRadius="3" Height="5" Background="{TemplateBinding Background}"/></Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Grid.Resources>
+    <Border Margin="12" CornerRadius="16" Background="{DynamicResource PaletteSurface}">
+        <Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="12" Opacity=".30"/></Border.Effect>
+    </Border>
+    <Border Margin="12" Padding="22,15,22,18" CornerRadius="16" Background="{DynamicResource PaletteSurface}"
+        BorderBrush="{DynamicResource Line}" BorderThickness="1">
+        <DockPanel>
+            <Grid Height="30" DockPanel.Dock="Top">
+                <TextBlock x:Name="DragTitle" Background="Transparent" Padding="0,4,0,0" Margin="0,0,30,0" FontSize="16" FontWeight="SemiBold"/>
+                <Button x:Name="CloseEditor" Style="{DynamicResource IconButton}" HorizontalAlignment="Right" Margin="0,0,-4,0" AutomationProperties.Name="关闭 (Esc)">
+                    <Path Style="{DynamicResource Icon}" Width="11" Height="11" Data="M1,1 L11,11 M1,11 L11,1"/>
+                </Button>
+            </Grid>
+            <StackPanel DockPanel.Dock="Bottom">
+                <TextBlock x:Name="Error" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{DynamicResource DangerText}" FontSize="12" Margin="0,10,0,0"/>
+                <Grid Margin="0,17,0,0">
+                    <Button x:Name="ClearDates" Style="{DynamicResource IconButton}" HorizontalAlignment="Left" FontSize="12"
+                        Foreground="{DynamicResource Muted}" Width="58" Content="清除日期"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="Cancel" Style="{DynamicResource IconButton}" Width="62" Content="取消" Margin="0,0,7,0"/>
+                        <Button x:Name="Save" Style="{DynamicResource Primary}" Width="78" Height="33" Content="保存" IsDefault="True"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource Input}" Margin="0,13,0,0" Padding="9,6" MinHeight="38">
+                        <TextBox x:Name="TitleInput" TextWrapping="Wrap" Style="{StaticResource FieldText}" FontSize="14" MaxHeight="77"
+                            VerticalScrollBarVisibility="Hidden" AutomationProperties.Name="待办内容"/>
+                    </Border>
+                    <UniformGrid x:Name="Dates" Rows="1" Margin="0,16,0,0">
+                        <StackPanel Margin="0,0,7,0">
+                            <TextBlock Text="开始日期" Style="{StaticResource Caption}"/>
+                            <Border Style="{StaticResource Input}" Height="35" Margin="0,7,0,0" Padding="9,0,4,0">
+                                <DockPanel>
+                                    <Button x:Name="PickStart" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" AutomationProperties.Name="选择开始日期">
+                                        <Path Style="{DynamicResource Icon}" Data="{StaticResource CalendarIcon}" Width="14" Height="14"/>
+                                    </Button>
+                                    <Grid>
+                                        <TextBlock x:Name="StartHint" Text="未设置" Style="{StaticResource Caption}" IsHitTestVisible="False" Opacity=".65"/>
+                                        <TextBox x:Name="Start" Style="{StaticResource FieldText}" MaxLength="10" AutomationProperties.Name="开始日期"/>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Margin="7,0,0,0">
+                            <TextBlock Text="结束日期" Style="{StaticResource Caption}"/>
+                            <Border Style="{StaticResource Input}" Height="35" Margin="0,7,0,0" Padding="9,0,4,0">
+                                <DockPanel>
+                                    <Button x:Name="PickEnd" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" AutomationProperties.Name="选择结束日期">
+                                        <Path Style="{DynamicResource Icon}" Data="{StaticResource CalendarIcon}" Width="14" Height="14"/>
+                                    </Button>
+                                    <Grid>
+                                        <TextBlock x:Name="EndHint" Text="未设置" Style="{StaticResource Caption}" IsHitTestVisible="False" Opacity=".65"/>
+                                        <TextBox x:Name="End" Style="{StaticResource FieldText}" MaxLength="10" AutomationProperties.Name="结束日期"/>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </UniformGrid>
+                    <StackPanel x:Name="Manual" Visibility="Collapsed">
+                        <Grid Margin="0,16,0,4">
+                            <TextBlock Text="完成进度" Style="{StaticResource Caption}"/>
+                            <Button x:Name="ClearProgress" Style="{DynamicResource IconButton}" HorizontalAlignment="Right"
+                                    Margin="0,0,74,0" Width="60" FontSize="12" Foreground="{DynamicResource Muted}"
+                                    Content="清除进度" Visibility="Collapsed"/>
+                            <Border HorizontalAlignment="Right" Style="{StaticResource Input}" Width="66" Height="29" Padding="6,0,8,0">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="%" Style="{StaticResource Caption}" Margin="3,0,0,0"/>
+                                    <Grid>
+                                        <TextBlock Text="—" TextAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource Muted}" Opacity=".6">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=Percent}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBox x:Name="Percent" Style="{StaticResource FieldText}" MaxLength="3" TextAlignment="Right"
+                                                 Foreground="{DynamicResource Forest}" AutomationProperties.Name="百分比"/>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                        <Slider x:Name="Progress" Maximum="100" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True"
+                            Cursor="Hand" Height="22" FocusVisualStyle="{x:Null}" SmallChange="1" LargeChange="10">
+                            <Slider.Template>
+                                <ControlTemplate TargetType="Slider">
+                                    <Grid Background="Transparent">
+                                        <Border Height="5" CornerRadius="3" Background="#32FFF5E2"/>
+                                        <Track x:Name="PART_Track">
+                                            <Track.DecreaseRepeatButton>
+                                                <RepeatButton Style="{StaticResource Rail}" Command="Slider.DecreaseLarge" Background="{DynamicResource Forest}"/>
+                                            </Track.DecreaseRepeatButton>
+                                            <Track.Thumb>
+                                                <Thumb Width="14">
+                                                    <Thumb.Template>
+                                                        <ControlTemplate TargetType="Thumb">
+                                                            <Ellipse Fill="{DynamicResource Forest}" Height="14" Width="14"/>
+                                                        </ControlTemplate>
+                                                    </Thumb.Template>
+                                                </Thumb>
+                                            </Track.Thumb>
+                                            <Track.IncreaseRepeatButton>
+                                                <RepeatButton Style="{StaticResource Rail}" Command="Slider.IncreaseLarge" Background="Transparent"/>
+                                            </Track.IncreaseRepeatButton>
+                                        </Track>
+                                    </Grid>
+                                </ControlTemplate>
+                            </Slider.Template>
+                        </Slider>
+                    </StackPanel>
+                    <StackPanel x:Name="CountProgress" Visibility="Collapsed" Margin="0,16,0,0">
+                        <Grid>
+                            <TextBlock Text="完成进度" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="CountText" HorizontalAlignment="Right" FontSize="12" Foreground="{DynamicResource Forest}"/>
+                        </Grid>
+                        <ProgressBar x:Name="CountBar" Style="{DynamicResource PlanBar}" Height="5" Margin="0,10,0,0"
+                            IsHitTestVisible="False" AutomationProperties.Name="按已完成子项的任务量占比计算的进度"/>
+                    </StackPanel>
+                    <StackPanel x:Name="Estimate" Margin="0,14,0,0">
+                        <Grid>
+                            <TextBlock Text="预计进度" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="ExpectedText" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+                        </Grid>
+                        <ProgressBar x:Name="Expected" Style="{DynamicResource PlanBar}" Height="5" Margin="0,10,0,0"
+                            Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+                    </StackPanel>
+                </StackPanel>
+                <DockPanel x:Name="Workload" Visibility="Collapsed" Grid.Row="1" Margin="0,18,0,0">
+                    <Border DockPanel.Dock="Top" Height="1" Background="#24FFF5E2" Margin="0,0,0,9"/>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,5">
+                        <TextBlock Text="子项任务量占比" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <Button x:Name="EvenSplit" Content="恢复均分" HorizontalAlignment="Right" Style="{DynamicResource IconButton}"
+                            Width="60" Foreground="{DynamicResource Forest}" FontSize="12"/>
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Border Height="1" Background="#24FFF5E2" Margin="0,9,0,8"/>
+                        <TextBlock x:Name="Total" HorizontalAlignment="Right" FontSize="12"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="WorkloadScroll" MaxHeight="185" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        Focusable="False">
+                        <StackPanel x:Name="WorkloadRows"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Grid>
