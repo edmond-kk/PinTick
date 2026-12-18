@@ -15,7 +15,7 @@ namespace PinTick
         private readonly DispatcherTimer hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         private readonly DispatcherTimer fullscreenTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         private readonly DispatcherTimer archiveTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        private bool hiddenForFullscreen, archiveQueued, hovering;
+        private bool hiddenForFullscreen, archiveQueued, forceOpaque;
         private IntPtr ignoredFullscreen;
 
         private void InitializeOptions()
@@ -75,13 +75,16 @@ namespace PinTick
         private void UpdateHover()
         {
             // A covering window should not trigger hover just because the pointer is inside our bounds.
-            bool over = IsVisible && !clickThrough && shortcutWindow != IntPtr.Zero &&
+            bool interactive = IsVisible && !clickThrough && shortcutWindow != IntPtr.Zero;
+            bool over = interactive &&
                         WindowFromPoint(System.Windows.Forms.Cursor.Position) == shortcutWindow;
             // Native caption and resize edges can miss WPF MouseLeave. Poll only while under the pointer.
             hoverTimer.IsEnabled = over;
             Find<StackPanel>("WindowControls").Opacity = !store.Options.HideControls || over ? 1 : 0;
-            if (hovering == over) return;
-            hovering = over;
+            // Keep the background steady across IME popups and consecutive child entries.
+            bool opaque = interactive && (over || editingId.HasValue || compose.IsVisible);
+            if (forceOpaque == opaque) return;
+            forceOpaque = opaque;
             if (palette == null && draftPhoto == null && state.BackgroundOpacity < 100)
                 RestoreAppearance();
         }

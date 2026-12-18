@@ -150,6 +150,7 @@ namespace PinTick
             if (editingId.HasValue && !FinishInput())
                 return;
             SetComposerVisible(true);
+            UpdateHover();
             compose.Focus();
         }
 
@@ -209,7 +210,7 @@ namespace PinTick
             }
             // WindowChrome routes the draggable title and resize edges outside WPF's mouse events.
             const int nonClientMouseMove = 0x00A0;
-            if (message == nonClientMouseMove && !hovering)
+            if (message == nonClientMouseMove && !hoverTimer.IsEnabled)
                 UpdateHover();
             const int nonClientLeftDown = 0x00A1;
             const int nonClientRightDown = 0x00A4;
@@ -336,6 +337,7 @@ namespace PinTick
                     task.DraftText = null;
                 }
                 editingId = null;
+                UpdateHover();
                 return true;
             }
             finally
@@ -435,6 +437,7 @@ namespace PinTick
 
         private void FocusTaskEditor(Guid id, string name, int caret = -1)
         {
+            UpdateHover();
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
                 if (editingId != id)
@@ -639,7 +642,7 @@ namespace PinTick
                 photoImage, photo, PreviewAppearance) { Owner = this };
             try
             {
-                if (hovering) RestoreAppearance();
+                if (forceOpaque) RestoreAppearance();
                 if (palette.ShowDialog() != true)
                     return;
                 if (palette.EditingPhoto)
