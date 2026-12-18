@@ -33,7 +33,7 @@
   },
   {
     "name": "add_tasks",
-    "description": "Add requested tasks after checking for duplicates. Match existing shorthand and keep titles concise (aim for 15 Chinese characters or fewer). Group related work, keeping only independently trackable steps. Include dates only when supported by context. To append to an existing group use only parent_id and subtasks. Check skipped duplicates. Re-read IDs before marking verified subtasks done via update_tasks.",
+    "description": "Add requested tasks after checking for duplicates. Default to one top-level task per conversation, reusing it for related follow-ups. If the scope or nesting makes one task impractical, group work by major category into separate top-level tasks. Match existing shorthand and aim for 15 Chinese characters or fewer. Include dates only when supported by context. To append use only parent_id and subtasks. Check skipped duplicates. Re-read IDs before marking verified subtasks done via update_tasks.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -47,7 +47,10 @@
             "properties": {
               "title": {"type":"string","minLength":1,"maxLength":1024},
               "parent_id": {"type":"string","format":"uuid"},
-              "subtasks": {"type":"array","items":{"type":"string","minLength":1,"maxLength":1024},"minItems":1,"maxItems":100},
+              "subtasks": {
+                "type":"array","items":{"type":"string","minLength":1,"maxLength":1024},"minItems":1,"maxItems":100,
+                "description": "Omit for simple tasks. For automatic breakdowns keep 2 to 6 independently trackable subtasks per parent, counting existing children. Consolidate by work type within each category. Never pad, create parents solely to bypass the limit, or change existing items to fit. Exceed 6 only when the user explicitly requests extra items. A long input list alone is not such a request."
+              },
               "start_date": {
                 "type": ["string","null"],
                 "format": "date",

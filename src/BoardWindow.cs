@@ -208,6 +208,9 @@ namespace PinTick
                 return new IntPtr(1);
             }
             // WindowChrome routes the draggable title and resize edges outside WPF's mouse events.
+            const int nonClientMouseMove = 0x00A0;
+            if (message == nonClientMouseMove && !hovering)
+                UpdateHover();
             const int nonClientLeftDown = 0x00A1;
             const int nonClientRightDown = 0x00A4;
             if (message == nonClientLeftDown || message == nonClientRightDown)
@@ -610,13 +613,14 @@ namespace PinTick
             accent.Click += (sender, e) => PickAccent();
             menu.Items.Add(accent);
             var ai = BoardMenus.Item("AI集成", "MenuAI");
+            ai.IsEnabled = updateRequest == null && !syncingPlugins;
             ai.Click += (sender, e) => Dispatcher.BeginInvoke(new Action(() => ShowIntegrations(anchor)));
             menu.Items.Add(ai);
             var preferences = BoardMenus.Item("设置", "MenuSettings");
             preferences.Click += (sender, e) => Dispatcher.BeginInvoke(new Action(OpenPreferences));
             menu.Items.Add(preferences);
             var update = BoardMenus.Item("更新", "MenuUpdate");
-            update.IsEnabled = updateRequest == null;
+            update.IsEnabled = updateRequest == null && !syncingPlugins && pluginEdits == 0;
             update.Click += (sender, e) => BeginUpdate();
             menu.Items.Add(update);
             menu.Items.Add(new Separator());
@@ -635,6 +639,7 @@ namespace PinTick
                 photoImage, photo, PreviewAppearance) { Owner = this };
             try
             {
+                if (hovering) RestoreAppearance();
                 if (palette.ShowDialog() != true)
                     return;
                 if (palette.EditingPhoto)

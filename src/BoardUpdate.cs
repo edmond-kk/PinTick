@@ -35,7 +35,7 @@ namespace PinTick
 
         private async void BeginUpdate()
         {
-            if (updateRequest != null || exitRequested || !FinishInput()) return;
+            if (updateRequest != null || syncingPlugins || pluginEdits != 0 || exitRequested || !FinishInput()) return;
             updateNotice.Stop();
             Find<Border>("UpdatePanel").Visibility = Visibility.Visible;
             string source = ReleaseClient.Repository;
@@ -52,7 +52,7 @@ namespace PinTick
 
         private async Task UpdateFrom(string source)
         {
-            if (updateRequest != null || exitRequested) return;
+            if (updateRequest != null || syncingPlugins || pluginEdits != 0 || exitRequested) return;
             var status = Find<TextBlock>("UpdateStatus");
             var input = Find<DockPanel>("UpdateSource");
             input.Visibility = Visibility.Collapsed;
@@ -74,8 +74,7 @@ namespace PinTick
                     if (!IsLoaded || exitRequested) return;
                     if (package == null)
                     {
-                        status.Text = "当前已是最新正式版。";
-                        updateNotice.Start();
+                        await UpdateInstalledPlugins(false);
                         return;
                     }
                     if (taskEditor != null || preferencesWindow != null || palette != null || draftPhoto != null || dragItem != null)

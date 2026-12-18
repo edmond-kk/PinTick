@@ -10,7 +10,7 @@ namespace PinTick
 {
     internal sealed class CodexInstaller
     {
-        internal const string Version = "1.6.0";
+        internal const string Version = "1.6.1";
         private const string Market = "pintick-local";
         private const string Plugin = "pintick@pintick-local";
         private readonly string directory, root, cli;
@@ -128,12 +128,13 @@ namespace PinTick
             }));
         }
 
-        private bool Registered()
+        private bool Registered(bool requireCurrent = true)
         {
             if (!File.Exists(Helper)) return false;
             var result = Run("list --marketplace " + Market);
             return ((object[])result["installed"]).Cast<JsonMap>().Any(item =>
-                Equals(item["pluginId"], Plugin) && Equals(item["enabled"], true) && Equals(item["version"], Version));
+                Equals(item["pluginId"], Plugin) && Equals(item["enabled"], true) &&
+                (!requireCurrent || Equals(item["version"], Version)));
         }
 
         public bool Installed()
@@ -143,7 +144,20 @@ namespace PinTick
 
         public bool NeedsUpdate()
         {
-            return Active(directory) && File.ReadAllText(Path.Combine(root, "enabled")).Trim() != Version;
+            return Active(directory) && IsOlder(File.ReadAllText(Path.Combine(root, "enabled")).Trim());
+        }
+
+        internal static bool IsOlder(string value)
+        {
+            System.Version installed;
+            return !System.Version.TryParse(value, out installed) || installed < new System.Version(Version);
+        }
+
+        internal bool UpdateInstalled()
+        {
+            if (!NeedsUpdate() || !Registered(false)) return false;
+            Install();
+            return true;
         }
 
         public void Install()

@@ -172,6 +172,7 @@ namespace PinTick
                 return;
             }
             clickThrough = enabled;
+            UpdateHover();
             if (trayIcon != null)
                 trayIcon.Text = enabled ? "PinTick · 鼠标穿透中，单击恢复操作" : Title;
         }

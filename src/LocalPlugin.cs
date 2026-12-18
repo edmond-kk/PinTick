@@ -33,7 +33,7 @@ namespace PinTick
         private readonly Dictionary<string, string> ownership;
         private readonly PluginFiles files = new PluginFiles();
         private readonly bool active;
-        private bool remove;
+        private bool remove, updateOnly;
         internal string Clients { get; private set; }
 
         internal static bool Active(string data)
@@ -80,6 +80,7 @@ namespace PinTick
 
         private void Managed(string path, string desired)
         {
+            if (updateOnly && !ownership.ContainsKey(path)) return;
             files.Text(path, current =>
             {
                 string saved;
@@ -99,6 +100,8 @@ namespace PinTick
 
         private void JsonServer(string path)
         {
+            // Refresh only the files already installed, without registering newly discovered clients.
+            if (updateOnly) return;
             if (remove && !ownership.ContainsKey(path)) return;
             files.Text(path, text => McpConfig.Json(text, helper, server, remove));
             ownership[path] = "mcp";
@@ -134,7 +137,7 @@ namespace PinTick
             if (!remove && !Directory.Exists(desktop))
                 throw new InvalidOperationException("请先启动一次 DeepSeek Harness 桌面端。");
             string patch = Path.Combine(desktop, "cordis.patch.yml");
-            if (!remove || ownership.ContainsKey(patch))
+            if (!updateOnly && (!remove || ownership.ContainsKey(patch)))
             {
                 files.Text(patch, text => McpConfig.Harness(text, helper, directory, remove));
                 ownership[patch] = "mcp";
@@ -182,6 +185,16 @@ namespace PinTick
                 return "更新插件";
             Configure();
             return files.Changed ? "更新插件" : "卸载插件";
+        }
+
+        internal bool UpdateInstalled()
+        {
+            string version;
+            if (!active || (ownership.TryGetValue("version", out version) && !CodexInstaller.IsOlder(version)))
+                return false;
+            updateOnly = true;
+            Install();
+            return true;
         }
 
         internal void Install()

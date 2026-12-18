@@ -81,13 +81,13 @@ namespace PinTick
 
         private static string EventName(Guid key) { return @"Local\PinTick.Ready." + key.ToString("N"); }
 
-        internal static void SignalReady(string[] args)
+        internal static bool SignalReady(string[] args)
         {
             Guid key;
             if (args.Length != 2 || (args[0] != "--updated" && args[0] != "--restored") ||
-                !Guid.TryParseExact(args[1], "N", out key)) return;
+                !Guid.TryParseExact(args[1], "N", out key)) return false;
             EventWaitHandle ready;
-            if (!EventWaitHandle.TryOpenExisting(EventName(key), out ready)) return;
+            if (!EventWaitHandle.TryOpenExisting(EventName(key), out ready)) return false;
             using (ready) ready.Set();
             string oldImage = typeof(UpdatePackage).Assembly.Location + "." + key.ToString("N") + ".bak";
             // The parent can only release its image after receiving the signal above.
@@ -102,6 +102,7 @@ namespace PinTick
             cleanup.Start();
             if (args[0] == "--restored")
                 MessageBox.Show("新版未能启动，已恢复原版本。", "PinTick", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return args[0] == "--updated";
         }
 
         private Process Launch(string args)

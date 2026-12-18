@@ -15,12 +15,12 @@ namespace PinTick
         private readonly DispatcherTimer hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         private readonly DispatcherTimer fullscreenTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         private readonly DispatcherTimer archiveTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        private bool hiddenForFullscreen, archiveQueued;
+        private bool hiddenForFullscreen, archiveQueued, hovering;
         private IntPtr ignoredFullscreen;
 
         private void InitializeOptions()
         {
-            hoverTimer.Tick += (s, e) => UpdateHeader();
+            hoverTimer.Tick += (s, e) => UpdateHover();
             fullscreenTimer.Tick += (s, e) => CheckFullscreen();
             var today = DateTime.Today;
             archiveTimer.Tick += (s, e) =>
@@ -37,7 +37,9 @@ namespace PinTick
                 if (e.NewItems != null)
                     foreach (MemoTask task in e.NewItems) task.RefreshPlan(store.Options.Workdays, false);
             };
-            MouseEnter += (s, e) => UpdateHeader();
+            MouseEnter += (s, e) => UpdateHover();
+            MouseLeave += (s, e) => UpdateHover();
+            IsVisibleChanged += (s, e) => UpdateHover();
             Loaded += (s, e) =>
             {
                 ApplyOptions();
@@ -60,27 +62,28 @@ namespace PinTick
             board.Resources["TaskFontSize"] = (double)options.TextSize;
             board.Resources["TaskHeight"] = height;
             board.Resources["CheckHeight"] = height - 2;
-            UpdateHeader();
-            hoverTimer.IsEnabled = IsLoaded && options.HideControls;
+            UpdateHover();
             fullscreenTimer.IsEnabled = IsLoaded && options.HideFullscreen;
             archiveTimer.IsEnabled = IsLoaded;
             foreach (var task in tasks) task.RefreshPlan(options.Workdays, false);
             if (!options.HideFullscreen) RestoreAfterFullscreen();
         }
 
-        private void UpdateHeader()
+        [DllImport("user32.dll")]
+        private static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+
+        private void UpdateHover()
         {
-            var controls = Find<StackPanel>("WindowControls");
-            // Include the native caption and resize edges, which don't always raise WPF MouseEnter.
-            bool show = !store.Options.HideControls;
-            if (!show && IsVisible && !clickThrough)
-            {
-                System.Drawing.Point cursor = System.Windows.Forms.Cursor.Position;
-                Placement.Rect rect;
-                show = Placement.GetWindowRect(shortcutWindow, out rect) && cursor.X >= rect.Left &&
-                       cursor.X < rect.Right && cursor.Y >= rect.Top && cursor.Y < rect.Bottom;
-            }
-            controls.Opacity = show ? 1 : 0;
+            // A covering window should not trigger hover just because the pointer is inside our bounds.
+            bool over = IsVisible && !clickThrough && shortcutWindow != IntPtr.Zero &&
+                        WindowFromPoint(System.Windows.Forms.Cursor.Position) == shortcutWindow;
+            // Native caption and resize edges can miss WPF MouseLeave. Poll only while under the pointer.
+            hoverTimer.IsEnabled = over;
+            Find<StackPanel>("WindowControls").Opacity = !store.Options.HideControls || over ? 1 : 0;
+            if (hovering == over) return;
+            hovering = over;
+            if (palette == null && draftPhoto == null && state.BackgroundOpacity < 100)
+                RestoreAppearance();
         }
 
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();

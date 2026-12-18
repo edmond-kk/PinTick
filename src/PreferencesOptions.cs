@@ -142,6 +142,8 @@ namespace PinTick
                 hint.Visibility = Visibility.Collapsed;
                 try
                 {
+                    if (owner.syncingPlugins || owner.pluginEdits != 0)
+                        throw new InvalidDataException("正在更新插件，请稍后再更改数据目录。");
                     if (!File.Exists(owner.store.FilePath) &&
                         (owner.store.Relocated || !owner.Commit(owner.tasks.ToList(), owner.Topmost)))
                         throw new InvalidDataException("当前清单保存失败，未更改目录。");

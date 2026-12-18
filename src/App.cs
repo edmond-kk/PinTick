@@ -93,7 +93,11 @@ namespace PinTick
                             null, Timeout.Infinite, false);
                         try
                         {
-                            board.ContentRendered += (s, e) => UpdatePackage.SignalReady(args);
+                            board.ContentRendered += async (s, e) =>
+                            {
+                                // Acknowledge the new executable before doing any optional client work.
+                                if (UpdatePackage.SignalReady(args)) await board.UpdateInstalledPlugins(true);
+                            };
                             app.Run(board);
                             update = board.PendingUpdate;
                         }

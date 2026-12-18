@@ -100,8 +100,9 @@ namespace PinTick
 
         private void RestoreAppearance()
         {
-            colors.Apply(state.BackgroundOpacity, state.AccentColor);
-            DisplayPhoto(photoImage, photo, state.BackgroundOpacity);
+            int opacity = hovering && palette == null ? 100 : state.BackgroundOpacity;
+            colors.Apply(opacity, state.AccentColor);
+            DisplayPhoto(photoImage, photo, opacity);
         }
 
         private void PreviewAppearance(int opacity, Color? color, bool withPhoto)
