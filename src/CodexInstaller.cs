@@ -10,7 +10,7 @@ namespace PinTick
 {
     internal sealed class CodexInstaller
     {
-        internal const string Version = "1.4.0";
+        internal const string Version = "1.6.0";
         private const string Market = "pintick-local";
         private const string Plugin = "pintick@pintick-local";
         private readonly string directory, root, cli;

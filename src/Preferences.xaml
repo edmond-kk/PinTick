@@ -82,31 +82,11 @@
             <Grid DockPanel.Dock="Top" Height="30" Margin="0,0,0,7">
                 <TextBlock x:Name="DragTitle" Background="Transparent" Padding="0,4,0,0" Margin="0,0,30,0"
                            Text="设置" FontSize="16" FontWeight="SemiBold"/>
-                <Button x:Name="UpdateApp" HorizontalAlignment="Right" Margin="0,0,34,0"
-                        Style="{DynamicResource Button}" Height="28" AutomationProperties.Name="一键更新 PinTick 并重启">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Path Style="{DynamicResource Icon}" Stroke="{DynamicResource Forest}" Width="13" Height="13"
-                              Data="M8,1 V10 M4,6 L8,10 12,6 M1,10 V14 H15 V10"/>
-                        <TextBlock x:Name="UpdateLabel" FontSize="12" Margin="6,0,0,0" Text="一键更新"
-                                   Foreground="{DynamicResource Forest}"/>
-                    </StackPanel>
-                </Button>
                 <Button x:Name="CloseSettings" Style="{DynamicResource IconButton}" HorizontalAlignment="Right"
                         Margin="0,0,-4,0" AutomationProperties.Name="关闭设置">
                     <Path Style="{DynamicResource Icon}" Width="11" Height="11" Data="M1,1 L11,11 M1,11 L11,1"/>
                 </Button>
             </Grid>
-            <StackPanel DockPanel.Dock="Top" x:Name="UpdateSource" Visibility="Collapsed" Margin="0,2,0,6">
-                <TextBlock FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"
-                           Text="请填写可信的 GitHub 仓库地址（用户名/仓库名）。更新会下载并运行仓库发布的 PinTick。"/>
-                <Border Style="{StaticResource Field}" HorizontalAlignment="Stretch" Padding="8,2" Margin="0,6,0,0">
-                    <TextBox x:Name="UpdateRepo" Background="Transparent" VerticalContentAlignment="Center" BorderThickness="0"
-                             FontSize="12" CaretBrush="{DynamicResource Forest}" Foreground="{DynamicResource Ink}"
-                             FocusVisualStyle="{x:Null}" AutomationProperties.Name="GitHub 用户名/仓库名"/>
-                </Border>
-            </StackPanel>
-            <TextBlock DockPanel.Dock="Top" x:Name="UpdateStatus" Visibility="Collapsed" Margin="0,0,0,6"
-                       TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}"/>
             <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           Focusable="False" x:Name="OptionsScroll">
               <StackPanel>

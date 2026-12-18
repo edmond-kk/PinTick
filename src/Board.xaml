@@ -439,6 +439,25 @@
     </Grid>
 
     <StackPanel x:Name="BoardFooter" Grid.Row="2" Margin="11,0,11,0">
+        <Border x:Name="UpdatePanel" Visibility="Collapsed" CornerRadius="8" Margin="0,0,0,9"
+                Background="{DynamicResource PaletteSurface}" Padding="10,3,3,3">
+            <StackPanel>
+                <DockPanel>
+                    <Button x:Name="DismissUpdate" DockPanel.Dock="Right" Style="{StaticResource IconButton}"
+                            AutomationProperties.Name="取消更新或关闭提示">
+                        <Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M1,1 L11,11 M1,11 L11,1"/>
+                    </Button>
+                    <TextBlock x:Name="UpdateStatus" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Forest}" TextWrapping="Wrap"/>
+                </DockPanel>
+                <DockPanel x:Name="UpdateSource" Visibility="Collapsed" Margin="0,3,0,4">
+                    <Button x:Name="ConfirmUpdate" DockPanel.Dock="Right" Content="更新" Width="42"
+                            Style="{StaticResource IconButton}" Foreground="{DynamicResource Forest}"/>
+                    <TextBox x:Name="UpdateRepo" Style="{StaticResource Editor}" FontSize="12"
+                             AutomationProperties.Name="GitHub 用户名/仓库名"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
         <TextBlock x:Name="Status" Margin="0,0,0,9" Foreground="{DynamicResource DangerText}" FontSize="11"
                    TextWrapping="Wrap" Visibility="Collapsed"/>
     </StackPanel>

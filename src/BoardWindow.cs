@@ -126,6 +126,7 @@ namespace PinTick
             UpdateComposer();
             UpdateEmptyState();
             InitializeOptions();
+            ConfigureUpdates();
         }
 
         private T Find<T>(string name) where T : FrameworkElement
@@ -614,6 +615,10 @@ namespace PinTick
             var preferences = BoardMenus.Item("设置", "MenuSettings");
             preferences.Click += (sender, e) => Dispatcher.BeginInvoke(new Action(OpenPreferences));
             menu.Items.Add(preferences);
+            var update = BoardMenus.Item("更新", "MenuUpdate");
+            update.IsEnabled = updateRequest == null;
+            update.Click += (sender, e) => BeginUpdate();
+            menu.Items.Add(update);
             menu.Items.Add(new Separator());
             var minimize = BoardMenus.Item("最小化到托盘", "MenuTray");
             minimize.Click += (sender, e) => MinimizeToTray();

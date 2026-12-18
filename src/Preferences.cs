@@ -91,7 +91,6 @@ namespace PinTick
                 Deactivated += (s, e) => EndCapture();
                 ConfigureStartup(startupFolder);
                 ConfigureOptions();
-                ConfigureUpdates();
                 // Placement needs a concrete initial height. Once shown, let WPF remeasure
                 // the window as hints and archive rows change during the layout pass.
                 MaxHeight = Math.Min(680, SystemParameters.WorkArea.Height);

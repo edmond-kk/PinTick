@@ -1,7 +1,7 @@
 param(
     [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist'),
     [string]$Repository = '',
-    [string]$Version = '1.8.3'
+    [string]$Version = '1.8.4'
 )
 
 $ErrorActionPreference = 'Stop'
